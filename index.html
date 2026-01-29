@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1st Deal Factory - Wholesale Deal Calculator</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function WholesaleCalculator() {
+            const [arv, setArv] = useState(250000);
+            const [sqft, setSqft] = useState(1500);
+            const [repairCostPerSqft, setRepairCostPerSqft] = useState(25);
+            const [investorDiscount, setInvestorDiscount] = useState(70);
+            const [assignmentFee, setAssignmentFee] = useState(10000);
+            const [showInstructions, setShowInstructions] = useState(true);
+
+            // Calculations
+            const estimatedRepairs = sqft * repairCostPerSqft;
+            const discountDecimal = investorDiscount / 100;
+            const offerToSeller = (arv * discountDecimal) - estimatedRepairs - assignmentFee;
+            const contractPriceToBuyer = offerToSeller + assignmentFee;
+            const buyerAllInCost = contractPriceToBuyer + estimatedRepairs;
+            const buyerProfitPotential = arv - buyerAllInCost;
+            const buyerReturnOnCost = buyerAllInCost === 0 ? 0 : (buyerProfitPotential / buyerAllInCost) * 100;
+
+            const formatCurrency = (value) => {
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: 'USD',
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0,
+                }).format(value);
+            };
+
+            const formatPercent = (value) => {
+                return `${value.toFixed(1)}%`;
+            };
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+                    <div className="max-w-7xl mx-auto p-4 md:p-8">
+                        {/* Header */}
+                        <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-2xl shadow-2xl p-8 mb-8 text-white">
+                            <h1 className="text-4xl md:text-5xl font-bold mb-3">The 1st Deal Factory</h1>
+                            <p className="text-xl md:text-2xl text-blue-100">Wholesaling Calculator</p>
+                            <p className="text-blue-200 mt-2">Your First Deal Starts Here</p>
+                        </div>
+
+                        {/* Quick Start Instructions Toggle */}
+                        <div className="mb-6">
+                            <button
+                                onClick={() => setShowInstructions(!showInstructions)}
+                                className="bg-white px-6 py-3 rounded-lg shadow-md hover:shadow-lg transition-shadow font-semibold text-blue-600 hover:text-blue-700"
+                            >
+                                {showInstructions ? '− Hide' : '+ Show'} Quick Start Instructions
+                            </button>
+                        </div>
+
+                        {/* Instructions Panel */}
+                        {showInstructions && (
+                            <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-6 mb-8 shadow-lg">
+                                <h2 className="text-2xl font-bold text-green-800 mb-4">📋 Quick Start Instructions</h2>
+                                <ol className="space-y-2 text-gray-700">
+                                    <li className="flex gap-3"><span className="font-bold text-green-600 min-w-6">1.</span><span>Enter the <strong>ARV (After Repair Value)</strong> - pull comps of similar FIXED-UP houses</span></li>
+                                    <li className="flex gap-3"><span className="font-bold text-green-600 min-w-6">2.</span><span>Enter the <strong>Square Footage</strong></span></li>
+                                    <li className="flex gap-3"><span className="font-bold text-green-600 min-w-6">3.</span><span>Look at the house condition and use the guide below to choose your $/sq ft</span></li>
+                                    <li className="flex gap-3"><span className="font-bold text-green-600 min-w-6">4.</span><span>Enter that number in the <strong>'Repair Cost per Sq Ft'</strong> field</span></li>
+                                    <li className="flex gap-3"><span className="font-bold text-green-600 min-w-6">5.</span><span>Adjust the <strong>Investor Discount %</strong> if needed (70% is standard)</span></li>
+                                    <li className="flex gap-3"><span className="font-bold text-green-600 min-w-6">6.</span><span>Enter your desired <strong>Assignment Fee</strong> (typically $5,000-$15,000)</span></li>
+                                    <li className="flex gap-3"><span className="font-bold text-green-600 min-w-6">7.</span><span>The <strong className="text-yellow-600 bg-yellow-100 px-2 py-1 rounded">yellow highlighted number</strong> is YOUR OFFER TO THE SELLER</span></li>
+                                    <li className="flex gap-3"><span className="font-bold text-green-600 min-w-6">8.</span><span>Make sure the <strong>Buyer's Return on Cost is at least 15%+</strong> or they won't buy from you!</span></li>
+                                </ol>
+                            </div>
+                        )}
+
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            {/* Left Column - Inputs */}
+                            <div className="lg:col-span-2 space-y-6">
+                                {/* Property Information */}
+                                <div className="bg-white rounded-xl shadow-lg p-6">
+                                    <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b-2 border-blue-500 pb-2">
+                                        🏠 Property Information
+                                    </h2>
+                                    
+                                    <div className="space-y-5">
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                After Repair Value (ARV)
+                                            </label>
+                                            <input
+                                                type="number"
+                                                value={arv}
+                                                onChange={(e) => setArv(Number(e.target.value))}
+                                                className="w-full px-4 py-3 text-lg border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none transition-colors"
+                                                step="1000"
+                                            />
+                                            <p className="text-sm text-gray-500 mt-1">Estimated value after repairs</p>
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                Square Footage
+                                            </label>
+                                            <input
+                                                type="number"
+                                                value={sqft}
+                                                onChange={(e) => setSqft(Number(e.target.value))}
+                                                className="w-full px-4 py-3 text-lg border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none transition-colors"
+                                                step="100"
+                                            />
+                                            <p className="text-sm text-gray-500 mt-1">Total square feet of property</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Repair Cost Estimator */}
+                                <div className="bg-white rounded-xl shadow-lg p-6">
+                                    <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b-2 border-orange-500 pb-2">
+                                        🔧 Repair Cost Estimator
+                                    </h2>
+                                    
+                                    <div className="space-y-5">
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                Repair Cost per Sq Ft ($)
+                                            </label>
+                                            <input
+                                                type="number"
+                                                value={repairCostPerSqft}
+                                                onChange={(e) => setRepairCostPerSqft(Number(e.target.value))}
+                                                className="w-full px-4 py-3 text-lg border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none transition-colors"
+                                                step="1"
+                                            />
+                                            <p className="text-sm text-gray-500 mt-1">See repair guide to determine this number</p>
+                                        </div>
+
+                                        <div className="bg-green-50 border-2 border-green-300 rounded-lg p-4">
+                                            <label className="block text-sm font-semibold text-gray-700 mb-1">
+                                                Estimated Repair Costs
+                                            </label>
+                                            <div className="text-3xl font-bold text-green-700">
+                                                {formatCurrency(estimatedRepairs)}
+                                            </div>
+                                            <p className="text-sm text-gray-600 mt-1">
+                                                {sqft.toLocaleString()} sq ft × ${repairCostPerSqft}/sq ft
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Deal Parameters */}
+                                <div className="bg-white rounded-xl shadow-lg p-6">
+                                    <h2 className="text-2xl font-bold text-gray-800 mb-6 border-b-2 border-purple-500 pb-2">
+                                        📊 Deal Parameters
+                                    </h2>
+                                    
+                                    <div className="space-y-5">
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                Investor Discount (%)
+                                            </label>
+                                            <input
+                                                type="number"
+                                                value={investorDiscount}
+                                                onChange={(e) => setInvestorDiscount(Number(e.target.value))}
+                                                className="w-full px-4 py-3 text-lg border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none transition-colors"
+                                                step="1"
+                                                min="0"
+                                                max="100"
+                                            />
+                                            <p className="text-sm text-gray-500 mt-1">Typical: 65%-75% (70% is standard)</p>
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                Your Assignment Fee
+                                            </label>
+                                            <input
+                                                type="number"
+                                                value={assignmentFee}
+                                                onChange={(e) => setAssignmentFee(Number(e.target.value))}
+                                                className="w-full px-4 py-3 text-lg border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none transition-colors"
+                                                step="1000"
+                                            />
+                                            <p className="text-sm text-gray-500 mt-1">Your wholesaling profit (typically $5,000-$15,000)</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Right Column - Results */}
+                            <div className="space-y-6">
+                                {/* Your Numbers */}
+                                <div className="bg-gradient-to-br from-yellow-50 to-amber-50 border-2 border-yellow-400 rounded-xl shadow-xl p-6">
+                                    <h2 className="text-2xl font-bold text-gray-800 mb-4">
+                                        💰 YOUR NUMBERS
+                                    </h2>
+                                    <p className="text-sm text-gray-600 mb-6">(What You Do)</p>
+                                    
+                                    <div className="space-y-4">
+                                        <div className="bg-yellow-200 border-4 border-yellow-500 rounded-lg p-5 shadow-lg">
+                                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                                                🎯 YOUR OFFER TO SELLER
+                                            </label>
+                                            <div className="text-4xl font-bold text-yellow-900">
+                                                {formatCurrency(offerToSeller)}
+                                            </div>
+                                            <p className="text-xs text-gray-700 mt-2">
+                                                (ARV × {investorDiscount}%) - Repairs - Your Fee
+                                            </p>
+                                        </div>
+
+                                        <div className="bg-white rounded-lg p-4 border-2 border-gray-200">
+                                            <label className="block text-sm font-semibold text-gray-700 mb-1">
+                                                Your Assignment Fee
+                                            </label>
+                                            <div className="text-2xl font-bold text-green-600">
+                                                {formatCurrency(assignmentFee)}
+                                            </div>
+                                            <p className="text-xs text-gray-600 mt-1">Your profit on the deal</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Buyer's Numbers */}
+                                <div className="bg-white rounded-xl shadow-lg p-6 border-2 border-blue-200">
+                                    <h2 className="text-2xl font-bold text-gray-800 mb-4">
+                                        🤝 BUYER'S NUMBERS
+                                    </h2>
+                                    <p className="text-sm text-gray-600 mb-6">(What You Market)</p>
+                                    
+                                    <div className="space-y-4">
+                                        <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
+                                            <label className="block text-sm font-semibold text-gray-700 mb-1">
+                                                Contract Price to Buyer
+                                            </label>
+                                            <div className="text-2xl font-bold text-blue-700">
+                                                {formatCurrency(contractPriceToBuyer)}
+                                            </div>
+                                            <p className="text-xs text-gray-600 mt-1">Your offer + your fee (what they pay you)</p>
+                                        </div>
+
+                                        <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                            <label className="block text-sm font-semibold text-gray-700 mb-1">
+                                                + Repair Costs
+                                            </label>
+                                            <div className="text-xl font-bold text-gray-700">
+                                                {formatCurrency(estimatedRepairs)}
+                                            </div>
+                                            <p className="text-xs text-gray-600 mt-1">What buyer needs to fix property</p>
+                                        </div>
+
+                                        <div className="bg-purple-50 rounded-lg p-4 border-2 border-purple-300">
+                                            <label className="block text-sm font-semibold text-gray-700 mb-1">
+                                                Buyer's All-In Cost
+                                            </label>
+                                            <div className="text-2xl font-bold text-purple-700">
+                                                {formatCurrency(buyerAllInCost)}
+                                            </div>
+                                            <p className="text-xs text-gray-600 mt-1">Total investment for buyer</p>
+                                        </div>
+
+                                        <div className="bg-green-50 rounded-lg p-4 border border-green-200">
+                                            <label className="block text-sm font-semibold text-gray-700 mb-1">
+                                                Buyer's Profit Potential
+                                            </label>
+                                            <div className="text-2xl font-bold text-green-600">
+                                                {formatCurrency(buyerProfitPotential)}
+                                            </div>
+                                            <p className="text-xs text-gray-600 mt-1">ARV - All-In Cost</p>
+                                        </div>
+
+                                        <div className={`rounded-lg p-4 border-2 ${buyerReturnOnCost >= 15 ? 'bg-green-100 border-green-400' : 'bg-red-100 border-red-400'}`}>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-1">
+                                                Buyer's Return on Cost
+                                            </label>
+                                            <div className={`text-3xl font-bold ${buyerReturnOnCost >= 15 ? 'text-green-700' : 'text-red-700'}`}>
+                                                {formatPercent(buyerReturnOnCost)}
+                                            </div>
+                                            <p className="text-xs text-gray-600 mt-1">
+                                                Profit ÷ All-In Cost
+                                            </p>
+                                            {buyerReturnOnCost < 15 && (
+                                                <p className="text-xs text-red-700 font-semibold mt-2">
+                                                    ⚠️ Should be 15%+ minimum
+                                                </p>
+                                            )}
+                                            {buyerReturnOnCost >= 15 && (
+                                                <p className="text-xs text-green-700 font-semibold mt-2">
+                                                    ✓ Great deal for buyer!
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Repair Cost Guide */}
+                        <div className="mt-8 bg-white rounded-xl shadow-lg p-8">
+                            <h2 className="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-blue-500 pb-3">
+                                📐 Repair Cost Guide - How to Estimate $/Sq Ft
+                            </h2>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                {/* Light Repairs */}
+                                <div className="bg-green-50 border-2 border-green-300 rounded-lg p-6">
+                                    <h3 className="text-xl font-bold text-green-800 mb-3">
+                                        LIGHT REPAIRS
+                                    </h3>
+                                    <div className="text-2xl font-bold text-green-700 mb-4">
+                                        $10-$20/sq ft
+                                    </div>
+                                    
+                                    <h4 className="font-semibold text-gray-700 mb-2">Property Condition:</h4>
+                                    <ul className="text-sm text-gray-700 space-y-1 mb-4">
+                                        <li>• House is livable, just needs cosmetic updates</li>
+                                        <li>• All major systems work (HVAC, plumbing, electrical)</li>
+                                    </ul>
+                                    
+                                    <h4 className="font-semibold text-gray-700 mb-2">Typical Work Needed:</h4>
+                                    <ul className="text-sm text-gray-700 space-y-1">
+                                        <li>• Paint interior & exterior</li>
+                                        <li>• New carpet or luxury vinyl plank (LVP) flooring</li>
+                                        <li>• Update light fixtures and hardware</li>
+                                        <li>• Deep cleaning</li>
+                                        <li>• Minor landscaping/curb appeal</li>
+                                        <li>• Maybe kitchen cabinet paint & new countertops</li>
+                                    </ul>
+                                </div>
+
+                                {/* Medium Repairs */}
+                                <div className="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-6">
+                                    <h3 className="text-xl font-bold text-yellow-800 mb-3">
+                                        MEDIUM REPAIRS
+                                    </h3>
+                                    <div className="text-2xl font-bold text-yellow-700 mb-4">
+                                        $20-$35/sq ft
+                                    </div>
+                                    
+                                    <h4 className="font-semibold text-gray-700 mb-2">Property Condition:</h4>
+                                    <ul className="text-sm text-gray-700 space-y-1 mb-4">
+                                        <li>• House needs significant updates but structure is sound</li>
+                                        <li>• Some systems may need replacement</li>
+                                        <li>• Dated finishes throughout (1980s-1990s)</li>
+                                    </ul>
+                                    
+                                    <h4 className="font-semibold text-gray-700 mb-2">Typical Work Needed:</h4>
+                                    <ul className="text-sm text-gray-700 space-y-1">
+                                        <li>• Everything in light repairs PLUS:</li>
+                                        <li>• Kitchen remodel (new cabinets, countertops, appliances)</li>
+                                        <li>• Bathroom remodel(s) (new vanities, tubs, tile)</li>
+                                        <li>• New flooring throughout entire house</li>
+                                        <li>• Replace HVAC system or water heater</li>
+                                        <li>• Possible roof repair or replacement</li>
+                                        <li>• Update electrical panel or plumbing fixtures</li>
+                                        <li>• Replace windows or doors</li>
+                                    </ul>
+                                </div>
+
+                                {/* Heavy Repairs */}
+                                <div className="bg-red-50 border-2 border-red-400 rounded-lg p-6">
+                                    <h3 className="text-xl font-bold text-red-800 mb-3">
+                                        HEAVY REPAIRS
+                                    </h3>
+                                    <div className="text-2xl font-bold text-red-700 mb-4">
+                                        $35-$50+/sq ft
+                                    </div>
+                                    
+                                    <h4 className="font-semibold text-gray-700 mb-2">Property Condition:</h4>
+                                    <ul className="text-sm text-gray-700 space-y-1 mb-4">
+                                        <li>• House is uninhabitable or nearly condemned</li>
+                                        <li>• Major structural or foundation issues</li>
+                                        <li>• Fire, flood, or severe neglect damage</li>
+                                    </ul>
+                                    
+                                    <h4 className="font-semibold text-gray-700 mb-2">Typical Work Needed:</h4>
+                                    <ul className="text-sm text-gray-700 space-y-1">
+                                        <li>• Everything in medium repairs PLUS:</li>
+                                        <li>• Foundation repair or leveling</li>
+                                        <li>• Roof replacement (not just repair)</li>
+                                        <li>• Complete electrical rewiring</li>
+                                        <li>• Complete plumbing replacement</li>
+                                        <li>• Structural repairs (floor joists, load bearing walls)</li>
+                                        <li>• Mold remediation</li>
+                                        <li>• New HVAC system</li>
+                                        <li>• Possible additions or major layout changes</li>
+                                        <li>• Code compliance updates</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Pro Tips */}
+                        <div className="mt-8 bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-300 rounded-xl p-8">
+                            <h2 className="text-3xl font-bold text-blue-800 mb-6">
+                                💡 Pro Tips for Estimating
+                            </h2>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700">
+                                <div className="bg-white rounded-lg p-4 shadow">
+                                    <h3 className="font-bold text-blue-700 mb-2">1. WALK THE PROPERTY</h3>
+                                    <p className="text-sm">Always try to physically inspect. Take photos and notes of every room.</p>
+                                </div>
+                                
+                                <div className="bg-white rounded-lg p-4 shadow">
+                                    <h3 className="font-bold text-blue-700 mb-2">2. CHECK THE BIG STUFF FIRST</h3>
+                                    <ul className="text-sm space-y-1">
+                                        <li>• Roof: Does it need replacement? ($8,000-$15,000+)</li>
+                                        <li>• HVAC: Is it working? How old? ($5,000-$10,000 to replace)</li>
+                                        <li>• Foundation: Any cracks or settling? (Can be $10,000-$50,000+)</li>
+                                        <li>• Plumbing/Electrical: Old galvanized pipes? Outdated electrical? ($5,000-$15,000 each)</li>
+                                    </ul>
+                                </div>
+                                
+                                <div className="bg-white rounded-lg p-4 shadow">
+                                    <h3 className="font-bold text-blue-700 mb-2">3. COUNT THE BATHROOMS & KITCHENS</h3>
+                                    <ul className="text-sm space-y-1">
+                                        <li>• Kitchen remodel: $15,000-$30,000 for a basic flip</li>
+                                        <li>• Bathroom remodel: $5,000-$10,000 per bathroom for a basic flip</li>
+                                    </ul>
+                                </div>
+                                
+                                <div className="bg-white rounded-lg p-4 shadow">
+                                    <h3 className="font-bold text-blue-700 mb-2">4. GET CONTRACTOR QUOTES</h3>
+                                    <p className="text-sm">Call 2-3 contractors and get rough estimates</p>
+                                </div>
+                                
+                                <div className="bg-white rounded-lg p-4 shadow">
+                                    <h3 className="font-bold text-blue-700 mb-2">5. USE COMPS</h3>
+                                    <p className="text-sm">Ask your buyer what they typically spend per sq ft in that area</p>
+                                </div>
+                                
+                                <div className="bg-white rounded-lg p-4 shadow">
+                                    <h3 className="font-bold text-blue-700 mb-2">6. ADD A BUFFER</h3>
+                                    <p className="text-sm">Always add 10-20% to your estimate for unexpected issues</p>
+                                </div>
+                            </div>
+                            
+                            <div className="mt-6 bg-yellow-100 border-2 border-yellow-500 rounded-lg p-4">
+                                <h3 className="font-bold text-yellow-800 mb-2">⚠️ 7. WHEN IN DOUBT, GO HIGHER</h3>
+                                <p className="text-sm text-gray-700">
+                                    It's better to overestimate repairs and have a deal that still works than to underestimate and have an angry buyer
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Footer */}
+                        <div className="mt-8 text-center text-gray-600 text-sm">
+                            <p>© The 1st Deal Factory - Wholesale Deal Calculator</p>
+                            <p className="mt-2">Blue text = Change these numbers | Green background = Automatically calculated | Yellow highlight = YOUR OFFER TO SELLER</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<WholesaleCalculator />, document.getElementById('root'));
+    </script>
+</body>
+</html>
